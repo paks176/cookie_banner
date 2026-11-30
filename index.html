@@ -4,7 +4,7 @@
             <b>Делаем наш сайт удобнее</b><br>
             С вашего согласия мы используем cookie и данные о посещениях, чтобы улучшать сервис, упрощать поиск
             информации и оценивать эффективность рекламы. Подробнее в
-            <a href="/privacy-policy" target="_blank">Политике конфиденциальности</a>.
+            <a href="#popup:confident">Политике конфиденциальности</a>.
         </p>
         <div class="cookie-buttons">
             <button id="accept-all">Принять</button>
@@ -30,18 +30,17 @@
     .cookie-banner {
         background-color: #FFFFFF;
         border-radius: 12px;
-        padding: 10px 20px;
-        max-width: 70%;
+        padding: 20px;
+        max-width: 850px;
         color: #171818;
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 30px;
         font-size: 14px;
-        font-family: 'Montserrat', Arial, sans-serif;
-        -webkit-box-shadow: 0px 0px 8px 0px rgba(34, 60, 80, 0.2);
-        -moz-box-shadow: 0px 0px 8px 0px rgba(34, 60, 80, 0.2);
-        box-shadow: 0px 0px 8px 0px rgba(34, 60, 80, 0.2);
+        box-shadow: 0 4px 15px rgba(255, 128, 0, 0.5);
+        border: 1px solid #dae3ea;
+        font-family: var(--t-text-font, Arial);
     }
     .cookie-banner p {
         margin: 0;
@@ -193,46 +192,15 @@
             });
         },
         saveAndHide (event) {
-            document.cookie = encodeURIComponent('cookieConsent') + '=' + encodeURIComponent('true')
-
             const id = event.target.id
 
-            if (id === 'decline-all' || id === 'accept-necessary') {
-                document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('declineAll')
-                const counterYM = document.querySelector(`#counter_${this.YMCounterNumber}`)
-                if (counterYM) {
-                    counterYM.remove()
-                    if (window[`yaCounter${YMCounterNumber}`]) {
-                        window[`yaCounter${YMCounterNumber}`].destruct()
-                    }
-                    const YMScript = document.querySelector('script[src="https://mc.yandex.ru/metrika/tag.js"]')
-                    if (YMScript) {
-                        YMScript.remove()
-                    }
-                }
-
-                const counterROI = document.querySelector(`#counter_${this.ROICounterNumber}`)
-                if (counterROI) {
-                    counterROI.remove()
-                    const ROIScript = document.querySelector('script[src="https://cloud.roistat.com/dist/module.js"]')
-                    if (ROIScript) {
-                        ROIScript.remove()
-                    }
-                }
+            if (id === 'decline-all') {
+                this.applySettings("decline-all");
             }
 
             if (id === 'accept-all') {
-                document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('acceptAll')
-
-                if (YMElement) {
-                    document.body.appendChild(YMElement)
-                }
-                if (ROIElement) {
-                    document.body.appendChild(ROIElement)
-                }
+                this.applySettings("accept-all");
             }
-
-            this.closeBanner()
         },
         createCountersNodes () {
             if (this.YMCounterNumber) {
@@ -305,6 +273,7 @@
                 }
 
                 if (settings === "accept-all") {
+                    this.createCountersNodes()
                     this.setCookie("cookieType", "acceptAll");
 
                     if (!skipApplyConsent) {
@@ -343,14 +312,16 @@
                 if (this.acceptButton) {
                     this.acceptButton.addEventListener('click', (event) => this.saveAndHide(event))
                 }
-                this.declinetButton = this.bannerElement.querySelector('button#decline-all');
+                this.declineButton = this.bannerElement.querySelector('button#decline-all');
                 if (this.declineButton) {
                     this.declineButton.addEventListener('click', (event) => this.saveAndHide(event))
                 }
-                this.createCountersNodes()
+
                 if (!this.getConsent()) {
                     this.showBanner();
-                    this.applySettings("accept-all", false, true);
+                    if (this.getCookie("cookieType") !== "declineAll") {
+                        this.applySettings("accept-all", false, true);
+                    }
                 }
             }
         }
