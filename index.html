@@ -1,10 +1,14 @@
 <div class="cookie-banner__wrapper">
     <div class="cookie-banner">
-        <p>Мы используем файлы cookie для корректной работы сайта, а также для аналитики и показа персонализированной рекламы. Вы можете выбрать, какие cookie-файлы разрешить. Подробнее — в <a href="/privacy" target="_blank">политике конфиденциальности</a>.</p>
+        <p>
+            <b>Делаем наш сайт удобнее</b><br>
+            С вашего согласия мы используем cookie и данные о посещениях, чтобы улучшать сервис, упрощать поиск
+            информации и оценивать эффективность рекламы. Подробнее в
+            <a href="/privacy-policy" target="_blank">Политике конфиденциальности</a>.
+        </p>
         <div class="cookie-buttons">
-            <button id="accept-all">Принять все</button>
-            <button id="accept-necessary">Принять только обязательные</button>
-            <button id="decline-all">Отклонить все</button>
+            <button id="accept-all">Принять</button>
+            <button id="decline-all">Отклонить</button>
         </div>
     </div>
 </div>
@@ -41,6 +45,11 @@
     }
     .cookie-banner p {
         margin: 0;
+        font-size: 16px;
+    }
+
+    .cookie-banner b {
+        display: block;
     }
 
     .cookie-banner a {
@@ -63,8 +72,8 @@
         border: none;
         white-space: nowrap;
         cursor: pointer;
-        font-size: inherit;
         font-family: inherit;
+        font-size: 18px;
         flex-grow: 1;
         font-weight: 600;
         color: #2a3742;
@@ -89,193 +98,281 @@
         }
 
         .cookie-banner {
-            max-width: 90%;
             font-size: 12px;
             flex-wrap: wrap;
+            max-width: 90%;
+            min-height: 20vh;
         }
 
         .cookie-buttons {
             flex-wrap: wrap;
+            flex-shrink: unset;
+            width: 100%;
+            button {
+                flex-grow: 1;
+            }
         }
     }
 </style>
 
 <script>
-    document.addEventListener('DOMContentLoaded', () => {
-        const banner = document.querySelector('.cookie-banner__wrapper')
-
-        if (banner) {
-            const YMCounterNumber = '100924297' // номер счетчика метрики ЯМ
-            let YMElement
-
-            if (YMCounterNumber) {
-                YMElement = document.createElement('script')
-                YMElement.id = 'counter_' + YMCounterNumber
-                YMElement.innerHTML = 'function initYandexMetrika(m, e, t, r, i, k, a) {\n' +
-                    '       m[i] = m[i] || function() { (m[i].a = m[i].a || []).push(arguments) };\n' +
-                    '       m[i].l = 1 * new Date();\n' +
-                    '       for (var j = 0; j < document.scripts.length; j++) {\n' +
-                    '           if (document.scripts[j].src === r) { return; }\n' +
-                    '       }\n' +
-                    '       k = e.createElement(t);\n' +
-                    '       a = e.getElementsByTagName(t)[0];\n' +
-                    '       k.async = 1;\n' +
-                    '       k.src = r;\n' +
-                    '       a.parentNode.insertBefore(k, a);\n' +
-                    '   }\n' +
-                    '\n' +
-                    '   initYandexMetrika(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");\n' +
-                    '\n' +
-                    `   ym(${YMCounterNumber}, "init", {\n` +
-                    '       clickmap: true,\n' +
-                    '       trackLinks: true,\n' +
-                    '       accurateTrackBounce: true,\n' +
-                    '       webvisor: true\n' +
-                    '   });';
-            }
-
-            const ROICounterNumber = '0423118e6978725aafc69893bfd4ec2e' // номер счетчика метрики Ройстат
-            let ROIElement
-
-            if (ROICounterNumber) {
-                ROIElement = document.createElement('script')
-                ROIElement.id = 'counter_' + ROICounterNumber
-                ROIElement.innerHTML = '            function initROIStatCounter(w, d, s, h, id) {\n' +
-                    '                w.roistatProjectId = id;\n' +
-                    '                w.roistatHost = h;\n' +
-                    '                const p = d.location.protocol === "https:" ? "https://" : "http://";\n' +
-                    '                const u = /^.*roistat_visit=[^;]+(.*)?$/.test(d.cookie) ? "/dist/module.js" : "/api/site/1.0/" + id + "/init?referrer= " + encodeURIComponent(d.location.href);\n' +
-                    '                const js = d.createElement(s);\n' +
-                    '                js.charset = \'UTF-8\';\n' +
-                    '                js.async = 1;\n' +
-                    '                js.src = p + h + u;\n' +
-                    '                const js2 = d.getElementsByTagName(s)[0];\n' +
-                    '                js2.parentNode.insertBefore(js, js2);\n' +
-                    '            }\n' +
-                    '\n' +
-                    `            initROIStatCounter(window, document, 'script', 'cloud.roistat.com', "${ROICounterNumber}")`
-            }
-
-            function showBanner () {
-                banner.style.display = 'flex'
-
+    const cookieBanner = {
+        YMCounterNumber: "21809458", // номер счетчика метрики ЯМ
+        ROICounterNumber: "0423118e6978725aafc69893bfd4ec2e", // номер счетчика метрики Ройстат
+        YMElement: null,
+        ROIElement: null,
+        bannerElement: null,
+        acceptButton: null,
+        declineButton: null,
+        setCookiesButtons: null,
+        //methods
+        showBanner() {
+            if (this.bannerElement && window.getComputedStyle(this.bannerElement).display === "none") {
+                this.bannerElement.style.display = "flex";
                 setTimeout(() => {
-                    banner.style.opacity = '1'
-                }, 500)
+                    this.bannerElement.style.opacity = "1";
+                }, 500);
             }
-
-            function hideBanner () {
-                banner.style.opacity = '0'
-
+        },
+        closeBanner () {
+            if (this.bannerElement && window.getComputedStyle(this.bannerElement).display === "flex") {
+                this.bannerElement.style.opacity = "0";
                 setTimeout(() => {
-                    banner.style.display = 'none'
-                }, 500)
+                    this.bannerElement.style.display = "none";
+                }, 500);
             }
-
-            function saveAndHide (event) {
-                document.cookie = encodeURIComponent('cookieConsent') + '=' + encodeURIComponent('true')
-
-                const id = event.target.id
-
-                if (id === 'decline-all' || id === 'accept-necessary') {
-                    document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('declineAll')
-                    const counterYM = document.querySelector(`#counter_${YMCounterNumber}`)
-                    if (counterYM) {
-                        counterYM.remove()
-                        if (window[`yaCounter${YMCounterNumber}`]) {
-                            window[`yaCounter${YMCounterNumber}`].destruct()
-                        }
-                        const YMScript = document.querySelector('script[src="https://mc.yandex.ru/metrika/tag.js"]')
-                        if (YMScript) {
-                            YMScript.remove()
-                        }
-                    }
-
-                    const counterROI = document.querySelector(`#counter_${ROICounterNumber}`)
-                    if (counterROI) {
-                        counterROI.remove()
-                        const ROIScript = document.querySelector('script[src="https://cloud.roistat.com/dist/module.js"]')
-                        if (ROIScript) {
-                            ROIScript.remove()
-                        }
-                    }
-                }
-
-                if (id === 'accept-all') {
-                    document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('acceptAll')
-
-                    if (YMElement) {
-                        document.body.appendChild(YMElement)
-                    }
-                    if (ROIElement) {
-                        document.body.appendChild(ROIElement)
-                    }
-                }
-
-                hideBanner()
-            }
-
-            const necessaryButton = banner.querySelector('#accept-necessary')
-            const allButton = banner.querySelector('#accept-all')
-            const declineButton = banner.querySelector('#decline-all')
-
-            declineButton.addEventListener('click', saveAndHide)
-            necessaryButton.addEventListener('click', saveAndHide)
-            allButton.addEventListener('click', saveAndHide)
-
-            let consent = false
+        },
+        getCookie (name) {
+            const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
+            return match ? decodeURIComponent(match[2]) : null;
+        },
+        getConsent () {
+            let consent = false;
 
             if (document.cookie) {
-                const parsedCookie = document.cookie.split(' ')
-                const consentCookie = parsedCookie.find(el => el.startsWith('cookieConsent'))
+                const parsedCookie = document.cookie.split(" ");
+                const consentCookie = parsedCookie.find((el) => el.startsWith("cookieConsent"));
                 if (consentCookie) {
-                    consent = consentCookie.includes('true')
-                    if (consent) {
-                        const oldCookieSettings = parsedCookie.find(el => el.startsWith('cookieType'))
-                        if (oldCookieSettings && oldCookieSettings.includes('acceptAll')) {
-                            if (YMElement) {
-                                document.body.appendChild(YMElement)
-                            }
-                            if (ROIElement) {
-                                document.body.appendChild(ROIElement)
-                            }
-                        }
+                    consent = consentCookie.includes("true");
+                }
+            }
+            return consent;
+        },
+        setCookie (name, value, days = 365) {
+            const maxAge = days * 24 * 60 * 60;
+            document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(
+                value
+            )}; path=/; max-age=${maxAge}; SameSite=Lax`;
+        },
+        async deleteAllCookies (source) {
+            if (!window.cookieStore) return;
+
+            const cookies = await window.cookieStore.getAll();
+            const targetCookies = cookies.filter(
+                (item) =>
+                    item.name.startsWith(source) && item.name !== "cookieConsent" && item.name !== "cookieType"
+            );
+
+            await Promise.all(
+                targetCookies.map((cookie) =>
+                    window.cookieStore.delete({
+                        name: cookie.name,
+                        domain: cookie.domain,
+                        path: cookie.path,
+                    })
+                )
+            );
+        },
+        clearStorage () {
+            Object.keys(localStorage).forEach((key) => {
+                localStorage.removeItem(key);
+            });
+
+            Object.keys(sessionStorage).forEach((key) => {
+                sessionStorage.removeItem(key);
+            });
+        },
+        saveAndHide (event) {
+            document.cookie = encodeURIComponent('cookieConsent') + '=' + encodeURIComponent('true')
+
+            const id = event.target.id
+
+            if (id === 'decline-all' || id === 'accept-necessary') {
+                document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('declineAll')
+                const counterYM = document.querySelector(`#counter_${this.YMCounterNumber}`)
+                if (counterYM) {
+                    counterYM.remove()
+                    if (window[`yaCounter${YMCounterNumber}`]) {
+                        window[`yaCounter${YMCounterNumber}`].destruct()
+                    }
+                    const YMScript = document.querySelector('script[src="https://mc.yandex.ru/metrika/tag.js"]')
+                    if (YMScript) {
+                        YMScript.remove()
+                    }
+                }
+
+                const counterROI = document.querySelector(`#counter_${this.ROICounterNumber}`)
+                if (counterROI) {
+                    counterROI.remove()
+                    const ROIScript = document.querySelector('script[src="https://cloud.roistat.com/dist/module.js"]')
+                    if (ROIScript) {
+                        ROIScript.remove()
                     }
                 }
             }
 
-            if (banner && !consent) {
-                showBanner()
+            if (id === 'accept-all') {
+                document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent('acceptAll')
+
+                if (YMElement) {
+                    document.body.appendChild(YMElement)
+                }
+                if (ROIElement) {
+                    document.body.appendChild(ROIElement)
+                }
             }
 
-            const setCookieButtons = document.querySelectorAll('a[href="#setCookie"]')
-
-            if (setCookieButtons.length) {
-                setCookieButtons.forEach(button => {
-                    button.addEventListener('click', (event) => {
-                    event.preventDefault()
-                    document.cookie = encodeURIComponent('cookieConsent') + '=' + encodeURIComponent('false')
-                    document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent(`unset`)
-                    showBanner()
-                })
-                })
+            this.closeBanner()
+        },
+        createCountersNodes () {
+            if (this.YMCounterNumber) {
+                this.YMElement = document.createElement("script");
+                this.YMElement.id = "counter_" + this.YMCounterNumber;
+                this.YMElement.innerHTML =
+                    "function initYandexMetrika(m, e, t, r, i, k, a) { m[i] = m[i] || function() { (m[i].a = m[i].a || []).push(arguments) };m[i].l = 1 * new Date();for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) { return; }}k = e.createElement(t);a = e.getElementsByTagName(t)[0];k.async = 1;k.src = r;a.parentNode.insertBefore(k, a);} initYandexMetrika(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');" +
+                    `ym(${this.YMCounterNumber}, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });`;
             }
 
-            const forms = document.querySelectorAll('form')
-            if (forms.length) {
-                forms.forEach(form => {
-                    const submitButton = form.querySelector('button[type="submit"]')
-                    if (submitButton) {
-                        submitButton.addEventListener('click', () => {
-                            saveAndHide({
-                                target: {
-                                    id: 'accept-all'
-                                }
-                            })
-                        })
+            if (this.ROICounterNumber) {
+                this.ROIElement = document.createElement("script");
+                this.ROIElement.id = "counter_" + this.ROICounterNumber;
+                this.ROIElement.innerHTML = `(function(w, d, s, h, id) {
+              w.roistatProjectId = id; w.roistatHost = h; w.roistatPage = d.location.href; w.roistatReferrer = d.referrer;
+              var p = d.location.protocol == "https:" ? "https://" : "http://";
+              var u = /^.*roistat_visit=[^;]+(.*)?$/.test(d.cookie) ? "/dist/module.js" : "/api/site/1.0/"+id+"/init?referrer="+encodeURIComponent(d.location.href);
+              var js = d.createElement(s); js.charset="UTF-8"; js.async = 1; js.src = p+h+u; var js2 = d.getElementsByTagName(s)[0]; js2.parentNode.insertBefore(js, js2);
+            })(window, document, 'script', 'cloud.roistat.com', '${this.ROICounterNumber}')`;
+            }
+
+            if (this.getConsent() && this.getCookie("cookieType") !== "declineAll") {
+                if (this.YMElement) {
+                    document.body.appendChild(this.YMElement);
+                }
+                if (this.ROIElement) {
+                    document.body.appendChild(this.ROIElement);
+                }
+            }
+            if (!this.getConsent()) this.showBanner();
+        },
+        async applySettings (settings, toCloseBanner = true, skipApplyConsent = false) {
+            if (settings) {
+                if (settings === "decline-all") {
+                    await this.deleteAllCookies("");
+                    this.clearStorage();
+
+                    this.setCookie("cookieType", "declineAll");
+                    this.setCookie("cookieConsent", "true");
+
+                    const counterYM = document.querySelector(`#counter_${this.YMCounterNumber}`);
+                    if (counterYM) {
+                        counterYM.remove();
+                        if (window[`yaCounter${this.YMCounterNumber}`]) {
+                            window[`yaCounter${this.YMCounterNumber}`].destruct();
+                        }
+                        const YMScript = document.querySelector('script[src="https://mc.yandex.ru/metrika/tag.js"]');
+                        if (YMScript) {
+                            YMScript.remove();
+                        }
                     }
-                })
+
+                    const counterROI = document.querySelector(`#counter_${this.ROICounterNumber}`);
+                    if (counterROI) {
+                        counterROI.remove();
+                        const ROIScript = document.querySelector(
+                            'script[src="https://cloud.roistat.com/dist/module.js"]'
+                        );
+                        if (ROIScript) {
+                            ROIScript.remove();
+                        }
+                    }
+
+                    this.closeBanner();
+
+                    // Остановка работающих скриптов
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500);
+                }
+
+                if (settings === "accept-all") {
+                    this.setCookie("cookieType", "acceptAll");
+
+                    if (!skipApplyConsent) {
+                        this.setCookie("cookieConsent", "true");
+                    }
+
+                    if (this.YMElement) {
+                        document.body.appendChild(this.YMElement);
+                    }
+                    if (this.ROIElement) {
+                        document.body.appendChild(this.ROIElement);
+                    }
+                }
+
+                if (toCloseBanner) {
+                    this.closeBanner();
+                }
             }
+        },
+        initCookieBanner () {
+            this.bannerElement = document.querySelector('.cookie-banner__wrapper');
+            if (this.bannerElement) {
+                this.setCookiesButtons = document.querySelectorAll('a[href="#setCookie"]')
+                if (this.setCookiesButtons.length) {
+                    this.setCookiesButtons.forEach(button => {
+                        button.addEventListener('click', (event) => {
+                            event.preventDefault()
+                            document.cookie = encodeURIComponent('cookieConsent') + '=' + encodeURIComponent('false')
+                            document.cookie = encodeURIComponent('cookieType') + '=' + encodeURIComponent(`unset`)
+                            this.showBanner()
+                        })
+                    })
+                }
+
+                this.acceptButton = this.bannerElement.querySelector('button#accept-all');
+                if (this.acceptButton) {
+                    this.acceptButton.addEventListener('click', (event) => this.saveAndHide(event))
+                }
+                this.declinetButton = this.bannerElement.querySelector('button#decline-all');
+                if (this.declineButton) {
+                    this.declineButton.addEventListener('click', (event) => this.saveAndHide(event))
+                }
+                this.createCountersNodes()
+                if (!this.getConsent()) {
+                    this.showBanner();
+                    this.applySettings("accept-all", false, true);
+                }
+            }
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        cookieBanner.initCookieBanner()
+
+        const forms = document.querySelectorAll('form')
+        if (forms.length) {
+            forms.forEach(form => {
+                const submitButton = form.querySelector('button[type="submit"]')
+                if (submitButton) {
+                    submitButton.addEventListener('click', () => {
+                        cookieBanner.saveAndHide({
+                            target: {
+                                id: 'accept-all'
+                            }
+                        })
+                    })
+                }
+            })
         }
     })
 </script>
