@@ -40,7 +40,7 @@
         font-size: 14px;
         box-shadow: 0 4px 15px rgba(255, 128, 0, 0.5);
         border: 1px solid #dae3ea;
-        font-family: var(--t-text-font, Arial);
+        font-family: var(--t-text-font, Arial), sans-serif;
         box-sizing: border-box;
     }
     .cookie-banner p {
@@ -117,7 +117,7 @@
 
 <script>
     const cookieBanner = {
-        YMCounterNumber: "21809458", // номер счетчика метрики ЯМ
+        YMCounterNumber: "97385801", // номер счетчика метрики ЯМ
         ROICounterNumber: "0423118e6978725aafc69893bfd4ec2e", // номер счетчика метрики Ройстат
         YMElement: null,
         ROIElement: null,
@@ -207,9 +207,14 @@
             if (this.YMCounterNumber) {
                 this.YMElement = document.createElement("script");
                 this.YMElement.id = "counter_" + this.YMCounterNumber;
-                this.YMElement.innerHTML =
-                    "function initYandexMetrika(m, e, t, r, i, k, a) { m[i] = m[i] || function() { (m[i].a = m[i].a || []).push(arguments) };m[i].l = 1 * new Date();for (var j = 0; j < document.scripts.length; j++) { if (document.scripts[j].src === r) { return; }}k = e.createElement(t);a = e.getElementsByTagName(t)[0];k.async = 1;k.src = r;a.parentNode.insertBefore(k, a);} initYandexMetrika(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');" +
-                    `ym(${this.YMCounterNumber}, "init", { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: true });`;
+                this.YMElement.innerHTML = `(function(m,e,t,r,i,k,a){
+                    m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+                    m[i].l=1*new Date();
+                    for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+                    k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+                })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${ this.YMCounterNumber }', 'ym');
+
+                ym(${ this.YMCounterNumber }, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});`;
             }
 
             if (this.ROICounterNumber) {
