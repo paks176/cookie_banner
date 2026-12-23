@@ -1,16 +1,16 @@
 <div class="cookie-banner__wrapper">
-    <div class="cookie-banner">
-        <p>
-            <b>Делаем наш сайт удобнее</b><br>
-            С вашего согласия мы используем cookie и данные о посещениях, чтобы улучшать сервис, упрощать поиск
-            информации и оценивать эффективность рекламы. Подробнее в
-            <a href="#popup:confident">Политике конфиденциальности</a>.
-        </p>
-        <div class="cookie-buttons">
-            <button id="accept-all">Принять</button>
-            <button id="decline-all">Отклонить</button>
-        </div>
+  <div class="cookie-banner">
+    <p>
+      <b>Делаем наш сайт удобнее</b><br>
+      С вашего согласия мы используем cookie и данные о посещениях, чтобы улучшать сервис, упрощать поиск
+      информации и оценивать эффективность рекламы. Подробнее в
+      <a href="/confident" target="_blank">Политике конфиденциальности</a>.
+    </p>
+    <div class="cookie-buttons">
+      <button id="accept-all">Принять</button>
+      <button id="decline-all">Отклонить</button>
     </div>
+  </div>
 </div>
 
 <style>
@@ -43,6 +43,7 @@
         font-family: var(--t-text-font, Arial), sans-serif;
         box-sizing: border-box;
     }
+
     .cookie-banner p {
         margin: 0;
         font-size: 16px;
@@ -78,6 +79,7 @@
         font-weight: 600;
         color: #2a3742;
         transition: all 0.3s ease;
+
         &:hover {
             background: #df7000;
             color: white;
@@ -87,6 +89,7 @@
     #accept-all {
         color: white;
         background-color: #ff8000;
+
         &:hover {
             background: #df7000;
         }
@@ -108,6 +111,7 @@
             flex-wrap: wrap;
             flex-shrink: unset;
             width: 100%;
+
             button {
                 flex-grow: 1;
             }
@@ -134,7 +138,7 @@
                 }, 500);
             }
         },
-        closeBanner () {
+        closeBanner() {
             if (this.bannerElement && window.getComputedStyle(this.bannerElement).display === "flex") {
                 this.bannerElement.style.opacity = "0";
                 setTimeout(() => {
@@ -142,11 +146,11 @@
                 }, 500);
             }
         },
-        getCookie (name) {
+        getCookie(name) {
             const match = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
             return match ? decodeURIComponent(match[2]) : null;
         },
-        getConsent () {
+        getConsent() {
             let consent = false;
 
             if (document.cookie) {
@@ -158,13 +162,13 @@
             }
             return consent;
         },
-        setCookie (name, value, days = 365) {
+        setCookie(name, value, days = 365) {
             const maxAge = days * 24 * 60 * 60;
             document.cookie = `${encodeURIComponent(name)}=${encodeURIComponent(
                 value
             )}; path=/; max-age=${maxAge}; SameSite=Lax`;
         },
-        async deleteAllCookies (source) {
+        async deleteAllCookies(source) {
             if (!window.cookieStore) return;
 
             const cookies = await window.cookieStore.getAll();
@@ -183,7 +187,7 @@
                 )
             );
         },
-        clearStorage () {
+        clearStorage() {
             Object.keys(localStorage).forEach((key) => {
                 localStorage.removeItem(key);
             });
@@ -192,7 +196,7 @@
                 sessionStorage.removeItem(key);
             });
         },
-        saveAndHide (event) {
+        saveAndHide(event) {
             const id = event.target.id
 
             if (id === 'decline-all') {
@@ -203,7 +207,7 @@
                 this.applySettings("accept-all");
             }
         },
-        createCountersNodes () {
+        createCountersNodes() {
             if (this.YMCounterNumber) {
                 this.YMElement = document.createElement("script");
                 this.YMElement.id = "counter_" + this.YMCounterNumber;
@@ -212,9 +216,9 @@
                     m[i].l=1*new Date();
                     for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
                     k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
-                })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${ this.YMCounterNumber }', 'ym');
+                })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=${this.YMCounterNumber}', 'ym');
 
-                ym(${ this.YMCounterNumber }, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});`;
+                ym(${this.YMCounterNumber}, 'init', {ssr:true, webvisor:true, clickmap:true, ecommerce:"dataLayer", referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true, triggerEvent: true});`;
             }
 
             if (this.ROICounterNumber) {
@@ -238,7 +242,7 @@
             }
             if (!this.getConsent()) this.showBanner();
         },
-        async applySettings (settings, toCloseBanner = true, skipApplyConsent = false) {
+        async applySettings(settings, toCloseBanner = true, skipApplyConsent = false) {
             if (settings) {
                 if (settings === "decline-all") {
                     await this.deleteAllCookies("");
@@ -299,7 +303,7 @@
                 }
             }
         },
-        initCookieBanner () {
+        initCookieBanner() {
             this.bannerElement = document.querySelector('.cookie-banner__wrapper');
             if (this.bannerElement) {
                 this.setCookiesButtons = document.querySelectorAll('a[href="#setCookie"]')
@@ -336,20 +340,52 @@
     document.addEventListener('DOMContentLoaded', () => {
         cookieBanner.initCookieBanner()
 
+        function defineYMFormReachGoal (form) {
+            // Все заявки с сайта
+            ym(cookieBanner.YMCounterNumber,'reachGoal','form_submitted')
+            switch (form.id) {
+                case 'form753156731':
+                    // Получить консультацию (1й экран)
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_first_screen_submitted')
+                    return
+                case 'form753168955':
+                    // Лизинг – оставить заявку – офисная
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_office_submitted')
+                    return
+                case 'form753176083':
+                    // Лизинг – оставить заявку – жилая
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_residential_submitted')
+                    return
+                case 'form753176086':
+                    // Лизинг – оставить заявку – торговая
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_commercial_submitted')
+                    return
+                case 'form753176102':
+                    // Лизинг – оставить заявку – подобрать
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_select_submitted')
+                    return
+            }
+        }
+
         const forms = document.querySelectorAll('form')
         if (forms.length) {
             forms.forEach(form => {
-                const submitButton = form.querySelector('button[type="submit"]')
-                if (submitButton) {
-                    submitButton.addEventListener('click', () => {
-                        cookieBanner.saveAndHide({
-                            target: {
-                                id: 'accept-all'
-                            }
-                        })
+                form.addEventListener('submit', () => {
+                    cookieBanner.saveAndHide({
+                        target: {
+                            id: 'accept-all'
+                        }
                     })
-                }
-            })
+                    })
+                    if (window[`yaCounter${ cookieBanner.YMCounterNumber }`]) {
+                        defineYMFormReachGoal(form)
+                    } else {
+                        document.addEventListener(`yaCounter${ cookieBanner.YMCounterNumber }inited`, () => {
+                            defineYMFormReachGoal(form)
+                        })
+                    }
+                })
         }
+
     })
 </script>
