@@ -296,6 +296,16 @@
 
                     if (this.YMElement) {
                         document.body.appendChild(this.YMElement);
+
+                        document.addEventListener(`yacounter${ cookieBanner.YMCounterNumber }inited`, () => {
+                            const popups = document.querySelectorAll('[href*="#popup"]')
+                            if (popups.length && window[`yaCounter${cookieBanner.YMCounterNumber}`]) {
+                                popups.forEach((popup) => {
+                                    popup.removeEventListener('click', popupOpenGoal)
+                                    popup.addEventListener('click', popupOpenGoal)
+                                })
+                            }
+                        })
                     }
                     if (this.ROIElement) {
                         document.body.appendChild(this.ROIElement);
@@ -417,7 +427,22 @@
             '}\n')
     }
 
+    // цель - открытие любого попапа
+    function popupOpenGoal (event) {
+        if (event.target && event.target.hash) {
+            ym(cookieBanner.YMCounterNumber,'reachGoal','popup_open', { 'popup_id': event.target.hash })
+        }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         cookieBanner.initCookieBanner()
+
+        const popups = document.querySelectorAll('[href*="#popup"]')
+        if (popups.length && window[`yaCounter${cookieBanner.YMCounterNumber}`]) {
+            popups.forEach((popup) => {
+                popup.removeEventListener('click', popupOpenGoal)
+                popup.addEventListener('click', popupOpenGoal)
+            })
+        }
     })
 </script>
