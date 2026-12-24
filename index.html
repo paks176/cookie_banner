@@ -86,6 +86,10 @@
         }
     }
 
+    [data-action="setCookie"] {
+        cursor: pointer
+    }
+
     #accept-all {
         color: white;
         background-color: #ff8000;
@@ -121,7 +125,7 @@
 
 <script>
     const cookieBanner = {
-        YMCounterNumber: "97385801", // номер счетчика метрики ЯМ
+        YMCounterNumber: 97385801, // номер счетчика метрики ЯМ
         ROICounterNumber: "0423118e6978725aafc69893bfd4ec2e", // номер счетчика метрики Ройстат
         YMElement: null,
         ROIElement: null,
@@ -306,7 +310,7 @@
         initCookieBanner() {
             this.bannerElement = document.querySelector('.cookie-banner__wrapper');
             if (this.bannerElement) {
-                this.setCookiesButtons = document.querySelectorAll('a[href="#setCookie"]')
+                this.setCookiesButtons = document.querySelectorAll('[data-action="setCookie"]')
                 if (this.setCookiesButtons.length) {
                     this.setCookiesButtons.forEach(button => {
                         button.addEventListener('click', (event) => {
@@ -337,9 +341,7 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-        cookieBanner.initCookieBanner()
-
+    if (window.t_forms__submitEvent) {
         function defineYMFormReachGoal (form) {
             // Все заявки с сайта
             ym(cookieBanner.YMCounterNumber,'reachGoal','form_submitted')
@@ -347,45 +349,75 @@
                 case 'form753156731':
                     // Получить консультацию (1й экран)
                     ym(cookieBanner.YMCounterNumber,'reachGoal','form_first_screen_submitted')
+                    console.log('Цель выполнена: form_first_screen_submitted')
                     return
                 case 'form753168955':
                     // Лизинг – оставить заявку – офисная
                     ym(cookieBanner.YMCounterNumber,'reachGoal','form_office_submitted')
+                    console.log('Цель выполнена: form_office_submitted')
                     return
                 case 'form753176083':
                     // Лизинг – оставить заявку – жилая
                     ym(cookieBanner.YMCounterNumber,'reachGoal','form_residential_submitted')
+                    console.log('Цель выполнена: form_residential_submitted')
                     return
                 case 'form753176086':
                     // Лизинг – оставить заявку – торговая
                     ym(cookieBanner.YMCounterNumber,'reachGoal','form_commercial_submitted')
+                    console.log('Цель выполнена: form_commercial_submitted')
                     return
                 case 'form753176102':
                     // Лизинг – оставить заявку – подобрать
                     ym(cookieBanner.YMCounterNumber,'reachGoal','form_select_submitted')
+                    console.log('Цель выполнена: form_select_submitted')
+                    return
+                case 'form753241090':
+                    // Оставить заявку – калькулятор
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_calc_submitted')
+                    console.log('Цель выполнена: form_calc_submitted')
+                    return
+                case 'form753210303':
+                    // Оставить заявку (с лизинг-трейд вы сможете)
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_you_can_submitted')
+                    console.log('Цель выполнена: form_you_can_submitted')
+                    return
+                case 'form753245706':
+                    // Оставить заявку (5 шагов)
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_five_steps_submitted')
+                    console.log('Цель выполнена: form_five_steps_submitted')
+                    return
+                case 'form751088945':
+                    // Оставить заявку (внизу)
+                    ym(cookieBanner.YMCounterNumber,'reachGoal','form_below_submitted')
+                    console.log('Цель выполнена: form_below_submitted')
                     return
             }
         }
 
-        const forms = document.querySelectorAll('form')
-        if (forms.length) {
-            forms.forEach(form => {
-                form.addEventListener('submit', () => {
-                    cookieBanner.saveAndHide({
-                        target: {
-                            id: 'accept-all'
-                        }
-                    })
-                    })
-                    if (window[`yaCounter${ cookieBanner.YMCounterNumber }`]) {
-                        defineYMFormReachGoal(form)
-                    } else {
-                        document.addEventListener(`yaCounter${ cookieBanner.YMCounterNumber }inited`, () => {
-                            defineYMFormReachGoal(form)
-                        })
-                    }
-                })
-        }
+        window.t_forms__submitEvent = new Function(['t'],
+            'var e = t;\n' +
+            'if (t.target && (e = t.target),e) {\n' +
+            'var r = e.querySelector(`[type="submit"]`)\n' +
+            ', o = "";\n' +
+            'cookieBanner.saveAndHide({\n' +
+            '                        target: {\n' +
+            '                            id: \'accept-all\'\n' +
+            '                        }\n' +
+            '                    })\n' +
+            '                    if (window[`yaCounter${ cookieBanner.YMCounterNumber }`]) {\n' +
+            '                        defineYMFormReachGoal(e)\n' +
+            '                    } else {\n' +
+            '                        document.addEventListener(`yacounter${ cookieBanner.YMCounterNumber }inited`, () => {\n' +
+            '                            defineYMFormReachGoal(e)\n' +
+            '                        })\n' +
+            '                    }\n' +
+            'r && r.tildaSendingStatus && (o = r.tildaSendingStatus),\n' +
+            'o && "3" === o ? r.tildaSendingStatus = "" : (r && !t_hasClass(r, "t706__submit_disable") && r.click(),\n' +
+            't.preventDefault ? t.preventDefault() : t.returnValue = !1)\n' +
+            '}\n')
+    }
 
+    document.addEventListener('DOMContentLoaded', () => {
+        cookieBanner.initCookieBanner()
     })
 </script>
