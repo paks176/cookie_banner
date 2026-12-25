@@ -437,6 +437,7 @@
     document.addEventListener('DOMContentLoaded', () => {
         cookieBanner.initCookieBanner()
 
+        // обработка цели - открытие попапа
         const popups = document.querySelectorAll('[href*="#popup"]')
         if (popups.length && window[`yaCounter${cookieBanner.YMCounterNumber}`]) {
             popups.forEach((popup) => {
@@ -444,5 +445,33 @@
                 popup.addEventListener('click', popupOpenGoal)
             })
         }
+
+        // Функция для отслеживания события копирования
+        function handleCopyEvent() {
+            const copiedText = window.getSelection().toString();
+            const hasAtSymbol = copiedText.includes('@');
+            const hasRussianLetters = /[А-Яа-яЁё]/.test(copiedText);
+            if (hasAtSymbol && !hasRussianLetters) {
+                window.ym(cookieBanner.YMCounterNumber, 'reachGoal', 'emailCopied');
+            }
+        }
+
+        document.addEventListener('copy', handleCopyEvent);
+
+        function handleMailtoRightClick(event) {
+            if (window.ym) {
+                const target = event.target;
+                if (event.button === 2 && target.tagName === 'A' && target.getAttribute('href') && target.getAttribute('href').startsWith('mailto:')) {
+                    const email = target.getAttribute('href').substring(7);
+                    const hasRussianLetters = /[А-Яа-яЁё]/.test(email);
+
+                    if (!hasRussianLetters) {
+                        window.ym(cookieBanner.YMCounterNumber, 'reachGoal', 'emailCopied', { email });
+                    }
+                }
+            }
+        }
+
+        document.addEventListener('contextmenu', handleMailtoRightClick);
     })
 </script>
